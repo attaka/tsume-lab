@@ -25,6 +25,15 @@ fn handle(request: &mut Request) -> (u16, &'static str, String) {
     const TEXT: &str = "text/plain; charset=utf-8";
     let path = request.url().split('?').next().unwrap_or_default();
     if request.method() == &Method::Get {
+        if path == "/native" {
+            let sfen = request
+                .url()
+                .split_once('?')
+                .and_then(|(_, q)| q.strip_prefix("sfen="))
+                .map(form_decode);
+            let (status, body) = analysis::native_page(sfen.as_deref());
+            return (status, "text/html; charset=utf-8", body);
+        }
         if path == "/analysis" || path.starts_with("/analysis/") {
             let (status, body) = analysis::page(path);
             return (status, "text/html; charset=utf-8", body);
@@ -32,6 +41,27 @@ fn handle(request: &mut Request) -> (u16, &'static str, String) {
         if let Some((content_type, body)) = asset(path) {
             return (200, content_type, body.into());
         }
+    }
+    if request.method() == &Method::Post && path == "/native" {
+        let mut body = Vec::new();
+        if request
+            .as_reader()
+            .take((MAX_BODY + 1) as u64)
+            .read_to_end(&mut body)
+            .is_err()
+            || body.len() > MAX_BODY
+        {
+            return (
+                400,
+                "text/html; charset=utf-8",
+                analysis::native_page(None).1,
+            );
+        }
+        let raw = String::from_utf8_lossy(&body);
+        let value = raw.strip_prefix("sfen=").unwrap_or(&raw);
+        let decoded = form_decode(value);
+        let (status, html) = analysis::native_page(Some(&decoded));
+        return (status, "text/html; charset=utf-8", html);
     }
     if request.method() != &Method::Post || path != "/api/validate" {
         return (404, TEXT, String::new());
@@ -68,6 +98,58 @@ fn handle(request: &mut Request) -> (u16, &'static str, String) {
     match serde_json::to_string(&validate(&replay)) {
         Ok(json) => (200, "application/json", json),
         Err(_) => (500, TEXT, "Could not serialize validation result".into()),
+    }
+}
+
+fn form_decode(input: &str) -> String {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        match bytes[i] {
+            b'+' => {
+                out.push(b' ');
+                i += 1;
+            }
+            b'%' if i + 2 < bytes.len() => {
+                if let (Some(high), Some(low)) = (hex_digit(bytes[i + 1]), hex_digit(bytes[i + 2]))
+                {
+                    out.push(high * 16 + low);
+                    i += 3;
+                } else {
+                    out.push(bytes[i]);
+                    i += 1;
+                }
+            }
+            byte => {
+                out.push(byte);
+                i += 1;
+            }
+        }
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+fn hex_digit(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+#[cfg(test)]
+mod native_route_tests {
+    use super::form_decode;
+    #[test]
+    fn form_encoding_round_trips_sfen_spaces() {
+        assert_eq!(form_decode("3k5%2F9+4P4+b+-+1"), "3k5/9 4P4 b - 1");
+    }
+
+    #[test]
+    fn malformed_escape_with_multibyte_text_does_not_panic() {
+        assert_eq!(form_decode("%あ%G1%"), "%あ%G1%");
     }
 }
 

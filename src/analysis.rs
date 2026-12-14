@@ -4,6 +4,7 @@ use rust_tsume::{
 };
 use serde_json::Value;
 use std::{fmt::Write, fs, path::Path};
+use tsume_lab::native::{analyze, Limits};
 
 const REPORTS: &[&str] = &["toybox_01", "z076", "z147"];
 const UNKNOWN: &str = "Unknown";
@@ -43,6 +44,24 @@ fn status(value: &Value, yes: &str, no: &str) -> String {
         Some(false) => no.into(),
         None => label(value),
     }
+}
+
+fn native_status(value: &str) -> String {
+    match value {
+        "proved" => "証明済み",
+        "unknown" => "Unknown（未確定）",
+        "forced_mate" => "強制詰み",
+        "dfpn_win" => "詰み",
+        "dfpn_lose" => "不詰み",
+        "dfpn_unknown" => "Unknown（未確定）",
+        "mate" => "詰み探索成功",
+        "no_mate" => "不詰み探索完了",
+        "proof_dag_unavailable" => "証明用の探索履歴を取得できません",
+        "disproof_certificate_unavailable" => "不詰み証明書がありません",
+        "rt_unknown_without_stop_detail" => "検査履歴なし（停止理由の詳細なし）",
+        other => other,
+    }
+    .to_owned()
 }
 
 fn piece_name(kind: PieceKind) -> &'static str {
@@ -147,6 +166,213 @@ fn shell(content: &str) -> String {
         .replace("局面検証 | tsume-lab", "作品の認証 | tsume-lab")
         .replace("<script type=\"module\" src=\"/app.js\"></script>", "");
     format!("{head}{content}{tail}")
+}
+
+fn defense_branch(pv: &[String], ply: usize, reply: &str) -> Vec<String> {
+    let mut branch = pv
+        .iter()
+        .take(ply.saturating_sub(1))
+        .cloned()
+        .collect::<Vec<_>>();
+    branch.push(reply.to_owned());
+    branch
+}
+
+pub fn native_page(sfen: Option<&str>) -> (u16, String) {
+    let mut out = String::from("<main><section class='panel'><h1>詰み探索の確認</h1><p>入力した SFEN を native 探索し、探索 PV と検査済み上界の代表線を別々に表示します。</p><form method='post' action='/native' enctype='application/x-www-form-urlencoded'><label for='sfen'>SFEN</label><textarea id='sfen' name='sfen' rows='2' class='mono' required>");
+    if let Some(sfen) = sfen {
+        out.push_str(&escape(sfen));
+    }
+    out.push_str(
+        "</textarea><button class='primary' type='submit'>解析する</button></form></section>",
+    );
+    let Some(sfen) = sfen else {
+        out.push_str("</main>");
+        return (200, shell(&out));
+    };
+    match analyze(sfen, false, Limits::default()) {
+        Err(error) => {
+            write!(
+                out,
+                "<p class='message' role='alert'>{}</p>",
+                escape(&error)
+            )
+            .unwrap();
+        }
+        Ok(report) => {
+            let reason = report
+                .stop_reason
+                .as_deref()
+                .map(native_status)
+                .unwrap_or_else(|| "該当なし".into());
+            write!(out, "<section class='panel analysis-section'><h2>解析結果</h2><p>探索状態: {} ／ 強制詰み: {} ／ 最短性: {} ／ 作意判定: {}</p><p>Unknown の理由: {}</p><p>探索訪問数: {} ／ 検証ノード数: {}</p><p>実測時間: 探索 {:.2} ms ／ 検証 {:.2} ms</p><p>持駒モード: 明示指定（補完なし） ／ 評価モデル: 全着手1手・初期履歴のみ</p><p>制限: 検索 {} ms・{}訪問、検証 {}ノード、TT {} MB</p></section>", escape(&native_status(report.search_status)), escape(&native_status(report.forced_mate)), escape(&native_status(report.shortest)), escape(&native_status(report.work_judgment)), escape(&reason), report.search_visits, report.proof.as_ref().map_or_else(|| "不明（未完了または未実施）".to_owned(), |p| p.verifier_nodes.to_string()), report.search_us as f64 / 1000.0, report.verification_us as f64 / 1000.0, report.limits.stage_ms, report.limits.search_visits, report.limits.verification_nodes, report.limits.tt_mb).unwrap();
+            render_line(
+                &mut out,
+                "探索 PV",
+                "search",
+                &report.root_sfen,
+                &report.search_pv,
+            );
+            if let Some(proof) = report.proof {
+                render_line(
+                    &mut out,
+                    &format!("検査済み上界 {} 手の代表線", proof.upper_bound),
+                    "proof",
+                    &report.root_sfen,
+                    &proof.pv,
+                );
+                for (branch_index, defense) in proof.defenses.into_iter().enumerate() {
+                    let branch = defense_branch(&proof.pv, defense.ply, &defense.reply);
+                    write!(
+                        out,
+                        "<p>変化: {}手目の応手 {}（応手後の上界 {} 手）</p>",
+                        defense.ply,
+                        escape(&defense.reply),
+                        defense.remaining_upper_bound
+                    )
+                    .unwrap();
+                    render_line(
+                        &mut out,
+                        "検査済み上界の応手変化",
+                        &format!("branch-{}", branch_index + 1),
+                        &report.root_sfen,
+                        &branch,
+                    );
+                }
+            }
+        }
+    }
+    out.push_str("</main>");
+    (200, shell(&out))
+}
+
+fn render_line(out: &mut String, title: &str, id_prefix: &str, sfen: &str, line: &[String]) {
+    write!(
+        out,
+        "<section class='panel analysis-section'><h2>{}</h2>",
+        escape(title)
+    )
+    .unwrap();
+    let Ok(mut board) = Board::from_sfen(sfen) else {
+        out.push_str("<p>盤面を復元できません。</p></section>");
+        return;
+    };
+    let mut legal_line = Vec::new();
+    let mut invalid_move = None;
+    for token in line {
+        let Some(mv) = rust_tsume::board::Move::from_usi(token) else {
+            invalid_move = Some(format!("USI形式が不正: {token}"));
+            break;
+        };
+        if !rust_tsume::movegen::legal_moves(&board).contains(&mv) {
+            invalid_move = Some(format!("合法手ではないため再生を中止: {token}"));
+            break;
+        }
+        board = board.apply(mv);
+        legal_line.push((token, board.clone()));
+    }
+    let Ok(mut board) = Board::from_sfen(sfen) else {
+        unreachable!();
+    };
+    if !line.is_empty() {
+        out.push_str("<nav class='analysis-links' aria-label='手順の各局面'>");
+        write!(out, "<a href='#{id_prefix}-ply-0'>初期局面</a>").unwrap();
+        for i in 0..legal_line.len() {
+            write!(
+                out,
+                "<a href='#{id_prefix}-ply-{}'>{}手目</a>",
+                i + 1,
+                i + 1
+            )
+            .unwrap();
+        }
+        out.push_str("</nav>");
+    }
+    write!(out, "<div id='{id_prefix}-ply-0'>").unwrap();
+    board_html(out, &board, "");
+    out.push_str("</div>");
+    for (i, (token, next_board)) in legal_line.iter().enumerate() {
+        board = next_board.clone();
+        write!(
+            out,
+            "<div id='{id_prefix}-ply-{}'><h3>{}手目: {}</h3>",
+            i + 1,
+            i + 1,
+            escape(token)
+        )
+        .unwrap();
+        board_html(out, &board, token);
+        out.push_str("</div>");
+    }
+    if let Some(reason) = invalid_move {
+        write!(
+            out,
+            "<p class='message' role='alert'>{}</p>",
+            escape(&reason)
+        )
+        .unwrap();
+    }
+    if line.is_empty() {
+        out.push_str("<p>表示できる手順はありません。</p>");
+    }
+    out.push_str("</section>");
+}
+
+#[cfg(test)]
+mod native_page_tests {
+    use super::{defense_branch, native_page, render_line, Board, Color};
+
+    #[test]
+    fn native_form_renders_without_running_search() {
+        let (status, html) = native_page(None);
+        assert_eq!(status, 200);
+        assert!(html.contains("action='/native'"));
+        assert!(html.contains("name='sfen'"));
+    }
+
+    #[test]
+    fn toybox_defense_branch_replays_from_the_1_based_reply_ply() {
+        let pv = vec!["9f5b".to_owned(), "6a5b".to_owned(), "S*6b".to_owned()];
+        assert_eq!(defense_branch(&pv, 2, "4a5b"), ["9f5b", "4a5b"]);
+        let mut board = Board::from_sfen("3sks3/9/4+P4/9/9/+B8/9/9/9 b S2rb4gs4n4l17p 1").unwrap();
+        for mv in defense_branch(&pv, 2, "4a5b") {
+            board = board.apply(rust_tsume::board::Move::from_usi(&mv).unwrap());
+        }
+        assert_eq!(board.turn, Color::Black);
+        let full_pv_end = Board::from_sfen("3sks3/9/4+P4/9/9/+B8/9/9/9 b S2rb4gs4n4l17p 1")
+            .unwrap()
+            .apply(rust_tsume::board::Move::from_usi("9f5b").unwrap())
+            .apply(rust_tsume::board::Move::from_usi("6a5b").unwrap())
+            .apply(rust_tsume::board::Move::from_usi("S*6b").unwrap());
+        assert_ne!(board.to_sfen(), full_pv_end.to_sfen());
+    }
+
+    #[test]
+    fn replay_section_ids_are_unique_between_pv_and_proof() {
+        let mut html = String::new();
+        let line = ["5i5h".to_owned()];
+        let sfen = "4k4/9/9/9/9/9/9/9/4K4 b - 1";
+        render_line(&mut html, "PV", "search", sfen, &line);
+        render_line(&mut html, "proof", "proof", sfen, &line);
+        render_line(&mut html, "枝1", "branch-1", sfen, &line);
+        render_line(&mut html, "枝2", "branch-2", sfen, &line);
+        assert!(html.contains("id='search-ply-1'"));
+        assert!(html.contains("id='proof-ply-1'"));
+        assert_eq!(html.matches("id='search-ply-1'").count(), 1);
+        assert_eq!(html.matches("id='proof-ply-1'").count(), 1);
+        assert!(html.contains("id='branch-1-ply-1'"));
+        assert!(html.contains("id='branch-2-ply-1'"));
+        assert_eq!(html.matches("id='branch-1-ply-1'").count(), 1);
+        assert_eq!(html.matches("id='branch-2-ply-1'").count(), 1);
+    }
+
+    #[test]
+    fn invalid_sfen_is_reported_in_japanese() {
+        let (status, html) = native_page(Some("bad sfen"));
+        assert_eq!(status, 200);
+        assert!(html.contains("SFEN"));
+        assert!(html.contains("role='alert'"));
+    }
 }
 
 fn report_tabs(out: &mut String, selected: &str) {
