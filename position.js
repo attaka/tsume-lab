@@ -172,6 +172,13 @@ export function applyMove(position, usi) {
   return { board, hands, turn: turn === 'b' ? 'w' : 'b', moveNumber: position.moveNumber + 1 };
 }
 
+export class ReplayError extends Error {
+  constructor(message, prefix, cause) {
+    super(message, { cause });
+    this.prefix = prefix;
+  }
+}
+
 export function replay(sfen, usiText) {
   const initial = parseSfen(sfen);
   const input = usiText.trim();
@@ -182,7 +189,8 @@ export function replay(sfen, usiText) {
     try {
       positions.push(applyMove(positions[index], usi));
     } catch (error) {
-      throw new Error(`入力の ${index + 1} 手目「${usi}」を再生できません。${error.message}`, { cause: error });
+      const prefix = { moves: moves.slice(0, index), positions };
+      throw new ReplayError(`入力の ${index + 1} 手目「${usi}」を再生できません。${error.message}`, prefix, error);
     }
   }
 

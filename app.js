@@ -1,5 +1,6 @@
-import { formatSfen, replay } from './position.js'
+import { formatSfen, replay, ReplayError } from './position.js'
 import { makeFeedback, restoreFeedback } from './feedback.js'
+import { validateReplay } from './legality.js'
 
 const sample = {
   sfen: '4k4/9/1p3s3/5P3/9/9/9/9/4K4 b - 1',
@@ -16,6 +17,8 @@ const board = byId('board')
 const initialSfen = byId('initial-sfen')
 const usi = byId('usi')
 const loadError = byId('load-error')
+const validationStatus = byId('validation-status')
+const validationJump = byId('validation-jump')
 const moves = byId('moves')
 const currentSfen = byId('current-sfen')
 const copyStatus = byId('copy-status')
@@ -119,7 +122,31 @@ function showPly(index) {
   if (activeBounds.bottom > listBounds.bottom) moves.scrollTop += activeBounds.bottom - listBounds.bottom
 }
 
+function validationMessage({ status, kind, ply, reason, repetitionPly }, moveTokens) {
+  if (status === 'valid') {
+    const summary = ply ? `入力された ${ply} 手の合法性を確認しました。` : '初期局面の配置を確認しました。'
+    const repetition = repetitionPly ? `${repetitionPly} 手目で同一局面が 4 回現れました。` : ''
+    return summary + repetition
+  }
+  const location = ply ? `${ply} 手目「${moveTokens[ply - 1]}」` : '初期局面'
+  if (kind === 'perpetual-check') return `${location}で${reason}`
+  const summary = status === 'unsupported' ? 'は検証対象外です。' : 'に問題があります。'
+  return location + summary + reason
+}
+
+function showValidation(validation) {
+  const { status, ply } = validation
+  validationStatus.dataset.result = status
+  validationJump.hidden = status !== 'invalid' || ply === 0
+  validationJump.onclick = validationJump.hidden ? null : () => {
+    showPly(ply)
+    moveButtons[ply].focus({ preventScroll: true })
+  }
+  validationStatus.textContent = validationMessage(validation, track.moves)
+}
+
 function showTrack(nextTrack, index = 0) {
+  const validation = validateReplay(nextTrack)
   track = nextTrack
   loadError.textContent = ''
   moveButtons = ['初期局面', ...track.moves].map((label, moveIndex) => {
@@ -137,6 +164,7 @@ function showTrack(nextTrack, index = 0) {
   moves.replaceChildren(...rows)
   moves.scrollTop = 0
   showPly(index)
+  showValidation(validation)
 }
 
 function loadSample() {
@@ -151,7 +179,14 @@ byId('load-form').addEventListener('submit', event => {
   try {
     showTrack(replay(initialSfen.value, usi.value))
   } catch (error) {
-    loadError.textContent = `${error.message} 表示中の局面は引き続き操作できます。`
+    let earlierIssue = ''
+    if (error instanceof ReplayError) {
+      const validation = validateReplay(error.prefix)
+      if (validation.status === 'invalid') {
+        earlierIssue = `入力の${validationMessage(validation, error.prefix.moves)} `
+      }
+    }
+    loadError.textContent = `${earlierIssue}${error.message} 表示中の局面は引き続き操作できます。`
   }
 })
 

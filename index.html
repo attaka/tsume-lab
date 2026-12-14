@@ -68,10 +68,15 @@
             <input id="initial-sfen" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="load-error">
             <label for="usi">着手列（USI・任意）</label>
             <textarea id="usi" class="mono" rows="2" spellcheck="false" autocapitalize="off" placeholder="例  4d4c+ 8c8d S*3c" aria-describedby="pv-note load-error"></textarea>
-            <p class="field-note" id="pv-note">外部入力の着手列（PV）。合法性・詰みは未検証です。</p>
+            <p class="field-note" id="pv-note">外部入力の着手列（PV）。詰みの成立は未判定です。</p>
             <p id="load-error" class="message" role="alert"></p>
             <button type="submit" class="primary">読み込む</button>
           </form>
+          <div class="validation">
+            <h3>表示中の手順の合法性</h3>
+            <p id="validation-status" role="status"></p>
+            <button id="validation-jump" type="button" hidden>指摘の手へ</button>
+          </div>
         </section>
         <section class="panel move-panel" aria-labelledby="moves-heading">
           <div class="panel-heading"><h2 id="moves-heading">着手一覧</h2></div>

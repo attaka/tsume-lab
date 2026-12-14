@@ -6,6 +6,7 @@ const files = new Map([
   ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/position.js', ['position.js', 'text/javascript; charset=utf-8']],
+  ['/legality.js', ['legality.js', 'text/javascript; charset=utf-8']],
   ['/feedback.js', ['feedback.js', 'text/javascript; charset=utf-8']],
   ['/package.json', ['package.json', 'application/json; charset=utf-8']],
 ])

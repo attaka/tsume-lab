@@ -205,6 +205,12 @@ textarea { display: block; resize: vertical; }
 .message { margin-top: 5px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .message:empty { display: none; }
 #load-error { color: #902e28; }
+.validation { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.validation h3 { margin: 0; font-size: 12px; }
+#validation-status { margin-top: 4px; color: var(--green); font-size: 12px; overflow-wrap: anywhere; }
+#validation-status[data-result="invalid"] { color: #902e28; }
+#validation-status[data-result="unsupported"] { color: var(--muted); }
+#validation-jump { margin-top: 6px; }
 .move-list { list-style: none; margin: 0; padding: 4px; max-height: 233px; overflow: auto; }
 .move-row + .move-row { margin-top: 3px; }
 .move {
