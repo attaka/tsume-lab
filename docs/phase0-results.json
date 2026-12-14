@@ -1,0 +1,411 @@
+{
+  "toybox_01": {
+    "rt_commit": "17ade61bc1b1dff13c93f2fedb0d809b4a9820ef",
+    "input_sfen": "3sks3/9/4+P4/9/9/+B8/9/9/9 b S2rb4gs4n4l17p 1",
+    "root_sfen": "3sks3/9/4+P4/9/9/+B8/9/9/9 b S17p4l4ns4gb2r 1",
+    "defender_hand": "explicit",
+    "model": "L0_unit_cost_initial_history_root_only",
+    "repetition_count": 4,
+    "limits": {
+      "stage_ms": 1000,
+      "search_visits": 100000,
+      "verification_nodes": 100000,
+      "tt_mb": 16
+    },
+    "search_status": "mate",
+    "search_pv": [
+      "9f5b",
+      "6a5b",
+      "S*6b"
+    ],
+    "search_visits": 76,
+    "search_nodes": 68,
+    "search_us": 1772,
+    "verification_us": 62,
+    "forced_mate": "proved",
+    "shortest": "unknown",
+    "work_judgment": "unknown",
+    "stop_reason": null,
+    "proof": {
+      "defenses": [
+        {
+          "ply": 2,
+          "reply": "6a5b",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "4a5b",
+          "remaining_upper_bound": 1
+        }
+      ],
+      "upper_bound": 3,
+      "pv": [
+        "9f5b",
+        "6a5b",
+        "S*6b"
+      ],
+      "dag_nodes": 5,
+      "verifier_nodes": 6,
+      "history_nodes": 6
+    }
+  },
+  "z076": {
+    "rt_commit": "17ade61bc1b1dff13c93f2fedb0d809b4a9820ef",
+    "input_sfen": "9/9/3pp4/+r2k1p3/2L1+p4/2+R6/B8/B8/9 b 4g4s4n3l14p 1",
+    "root_sfen": "9/9/3pp4/+r2k1p3/2L1+p4/2+R6/B8/B8/9 b 14p3l4n4s4g 1",
+    "defender_hand": "explicit",
+    "model": "L0_unit_cost_initial_history_root_only",
+    "repetition_count": 4,
+    "limits": {
+      "stage_ms": 1000,
+      "search_visits": 100000,
+      "verification_nodes": 100000,
+      "tt_mb": 16
+    },
+    "search_status": "mate",
+    "search_pv": [
+      "7e7b+",
+      "6d5d",
+      "7f5f",
+      "P*8g",
+      "9h8g",
+      "P*7f",
+      "8g7f",
+      "L*6e",
+      "7f6e"
+    ],
+    "search_visits": 268,
+    "search_nodes": 241,
+    "search_us": 2358,
+    "verification_us": 3003,
+    "forced_mate": "proved",
+    "shortest": "unknown",
+    "work_judgment": "unknown",
+    "stop_reason": null,
+    "proof": {
+      "defenses": [
+        {
+          "ply": 2,
+          "reply": "6d5d",
+          "remaining_upper_bound": 7
+        },
+        {
+          "ply": 2,
+          "reply": "9d9g",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "P*8f",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "L*8f",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "N*8f",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "S*8f",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "G*8f",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "P*7e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "L*7e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "N*7e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "S*7e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 2,
+          "reply": "G*7e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 4,
+          "reply": "P*8g",
+          "remaining_upper_bound": 5
+        },
+        {
+          "ply": 4,
+          "reply": "L*8g",
+          "remaining_upper_bound": 5
+        },
+        {
+          "ply": 4,
+          "reply": "N*8g",
+          "remaining_upper_bound": 5
+        },
+        {
+          "ply": 4,
+          "reply": "S*8g",
+          "remaining_upper_bound": 5
+        },
+        {
+          "ply": 4,
+          "reply": "G*8g",
+          "remaining_upper_bound": 5
+        },
+        {
+          "ply": 4,
+          "reply": "P*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 4,
+          "reply": "L*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 4,
+          "reply": "N*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 4,
+          "reply": "S*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 4,
+          "reply": "G*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 4,
+          "reply": "L*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 4,
+          "reply": "N*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 4,
+          "reply": "S*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 4,
+          "reply": "G*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 6,
+          "reply": "P*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 6,
+          "reply": "L*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 6,
+          "reply": "N*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 6,
+          "reply": "S*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 6,
+          "reply": "G*7f",
+          "remaining_upper_bound": 3
+        },
+        {
+          "ply": 6,
+          "reply": "L*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 6,
+          "reply": "N*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 6,
+          "reply": "S*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 6,
+          "reply": "G*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 8,
+          "reply": "L*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 8,
+          "reply": "N*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 8,
+          "reply": "S*6e",
+          "remaining_upper_bound": 1
+        },
+        {
+          "ply": 8,
+          "reply": "G*6e",
+          "remaining_upper_bound": 1
+        }
+      ],
+      "upper_bound": 9,
+      "pv": [
+        "7e7b+",
+        "6d5d",
+        "7f5f",
+        "P*8g",
+        "9h8g",
+        "P*7f",
+        "8g7f",
+        "L*6e",
+        "7f6e"
+      ],
+      "dag_nodes": 45,
+      "verifier_nodes": 80,
+      "history_nodes": 384
+    }
+  },
+  "z147": {
+    "rt_commit": "17ade61bc1b1dff13c93f2fedb0d809b4a9820ef",
+    "input_sfen": "9/9/np7/pk4+BR1/4n4/2R6/+p1L6/9/9 b b4g4s2n3l15p 1",
+    "root_sfen": "9/9/np7/pk4+BR1/4n4/2R6/+p1L6/9/9 b 15p3l2n4s4gb 1",
+    "defender_hand": "explicit",
+    "model": "L0_unit_cost_initial_history_root_only",
+    "repetition_count": 4,
+    "limits": {
+      "stage_ms": 1000,
+      "search_visits": 100000,
+      "verification_nodes": 100000,
+      "tt_mb": 16
+    },
+    "search_status": "mate",
+    "search_pv": [
+      "3d6g",
+      "8d8e",
+      "7f1f",
+      "5e6g",
+      "2d2e",
+      "P*3e",
+      "2e3e",
+      "P*4e",
+      "3e4e",
+      "P*5e",
+      "4e5e",
+      "P*6e",
+      "5e6e",
+      "P*7e",
+      "6e7e",
+      "8e8d",
+      "1f1d",
+      "P*2d",
+      "1d2d",
+      "P*3d",
+      "2d3d",
+      "P*4d",
+      "3d4d",
+      "P*5d",
+      "4d5d",
+      "P*6d",
+      "5d6d",
+      "P*7d",
+      "6d7d"
+    ],
+    "search_visits": 69084,
+    "search_nodes": 33710,
+    "search_us": 283719,
+    "verification_us": 472110,
+    "forced_mate": "unknown",
+    "shortest": "unknown",
+    "work_judgment": "unknown",
+    "stop_reason": "history_check_stopped:NodeBudget",
+    "proof": null
+  },
+  "z147_extended": {
+    "rt_commit": "17ade61bc1b1dff13c93f2fedb0d809b4a9820ef",
+    "input_sfen": "9/9/np7/pk4+BR1/4n4/2R6/+p1L6/9/9 b b4g4s2n3l15p 1",
+    "root_sfen": "9/9/np7/pk4+BR1/4n4/2R6/+p1L6/9/9 b 15p3l2n4s4gb 1",
+    "defender_hand": "explicit",
+    "model": "L0_unit_cost_initial_history_root_only",
+    "repetition_count": 4,
+    "limits": {
+      "stage_ms": 10000,
+      "search_visits": 100000,
+      "verification_nodes": 2000000,
+      "tt_mb": 16
+    },
+    "search_status": "mate",
+    "search_pv": [
+      "3d6g",
+      "8d8e",
+      "7f1f",
+      "5e6g",
+      "2d2e",
+      "P*3e",
+      "2e3e",
+      "P*4e",
+      "3e4e",
+      "P*5e",
+      "4e5e",
+      "P*6e",
+      "5e6e",
+      "P*7e",
+      "6e7e",
+      "8e8d",
+      "1f1d",
+      "P*2d",
+      "1d2d",
+      "P*3d",
+      "2d3d",
+      "P*4d",
+      "3d4d",
+      "P*5d",
+      "4d5d",
+      "P*6d",
+      "5d6d",
+      "P*7d",
+      "6d7d"
+    ],
+    "search_visits": 69084,
+    "search_nodes": 33710,
+    "search_us": 254851,
+    "verification_us": 10001102,
+    "forced_mate": "unknown",
+    "shortest": "unknown",
+    "work_judgment": "unknown",
+    "stop_reason": "history_check_stopped:Deadline",
+    "proof": null
+  }
+}
