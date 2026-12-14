@@ -1,0 +1,127 @@
+
+> tsume-lab@0.2.0 test
+> cargo test --locked && node --test
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (target/debug/build/tsume-lab/dda901f6ce25a135/out/tsume_lab-dda901f6ce25a135)
+
+running 6 tests
+test native::tests::expired_search_budget_is_unknown ... ok
+test native::tests::fourth_occurrence_stops_the_path_audit ... ok
+test native::tests::proof_with_a_reachable_defense_omitted_is_rejected ... ok
+test native::tests::toybox_proof_checks_both_replies ... ok
+test native::tests::exhausted_verification_is_unknown_even_when_search_reports_mate ... ok
+test native::tests::missing_disproof_stays_unknown_and_defender_complement_is_opt_in ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running unittests src/bin/replay.rs (target/debug/build/tsume-lab/de270bd7776e9ae6/out/replay-de270bd7776e9ae6)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/rt-native.rs (target/debug/build/tsume-lab/ef1910711bae8531/out/rt_native-ef1910711bae8531)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (target/debug/build/tsume-lab/68ac747e52b78d2c/out/tsume_lab-68ac747e52b78d2c)
+
+running 10 tests
+test native_route_tests::form_encoding_round_trips_sfen_spaces ... ok
+test analysis::native_page_tests::invalid_sfen_is_reported_in_japanese ... ok
+test analysis::native_page_tests::native_form_renders_without_running_search ... ok
+test native_route_tests::malformed_escape_with_multibyte_text_does_not_panic ... ok
+test analysis::native_page_tests::toybox_defense_branch_replays_from_the_1_based_reply_ply ... ok
+test validation::tests::rejects_invalid_initial_positions ... ok
+test validation::tests::rejects_the_first_illegal_move ... ok
+test validation::tests::carries_captures_promotions_and_hands_through_the_whole_replay ... ok
+test validation::tests::uses_the_engine_for_kingless_tsume_and_pawn_drop_mate ... ok
+test analysis::native_page_tests::replay_section_ids_are_unique_between_pv_and_proof ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/verify.rs (target/debug/build/tsume-lab/ec971e35299b7efb/out/verify-ec971e35299b7efb)
+
+running 4 tests
+test tests::malformed_trees ... ok
+test tests::defender_coverage_and_horizon ... ok
+test tests::mated_at_cutoff_is_not_refuted ... ok
+test tests::every_check_once_and_one_evasion ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/rt_native.rs (target/debug/build/tsume-lab/b2203fece4540220/out/rt_native-b2203fece4540220)
+
+running 2 tests
+test cli_reports_a_verified_bound_without_claiming_shortest_or_work_value ... ok
+test cli_rejects_bad_input_without_emitting_a_report ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+   Doc-tests tsume_lab
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+TAP version 13
+# Subtest: feedback restores an intermediate position, full move list and note
+ok 1 - feedback restores an intermediate position, full move list and note
+  ---
+  duration_ms: 1.706291
+  type: 'test'
+  ...
+# Subtest: feedback rejects a mismatched position or invalid replay payload
+ok 2 - feedback rejects a mismatched position or invalid replay payload
+  ---
+  duration_ms: 0.451959
+  type: 'test'
+  ...
+# Subtest: SFEN preserves coordinates, ownership and promotion, and normalizes hand order
+ok 3 - SFEN preserves coordinates, ownership and promotion, and normalizes hand order
+  ---
+  duration_ms: 1.703625
+  type: 'test'
+  ...
+# Subtest: replay applies ownership changes, promotion and drops in independent snapshots
+ok 4 - replay applies ownership changes, promotion and drops in independent snapshots
+  ---
+  duration_ms: 0.44625
+  type: 'test'
+  ...
+# Subtest: uses lowercase in SFEN for a promoted piece and captured hand piece of the second player
+ok 5 - uses lowercase in SFEN for a promoted piece and captured hand piece of the second player
+  ---
+  duration_ms: 0.078208
+  type: 'test'
+  ...
+# Subtest: rejects invalid SFEN fields with a reason
+ok 6 - rejects invalid SFEN fields with a reason
+  ---
+  duration_ms: 0.371666
+  type: 'test'
+  ...
+# Subtest: failed USI input identifies the token and leaves the starting position intact
+ok 7 - failed USI input identifies the token and leaves the starting position intact
+  ---
+  duration_ms: 0.342125
+  type: 'test'
+  ...
+# Subtest: permits synthetic setups without inventory or complete movement checks
+ok 8 - permits synthetic setups without inventory or complete movement checks
+  ---
+  duration_ms: 0.119583
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 203.323916

@@ -1,0 +1,62 @@
+    Checking log v0.4.35
+    Checking serde_core v1.0.230
+    Checking zmij v1.0.23
+    Checking httpdate v1.0.3
+    Checking chunked_transfer v1.5.0
+    Checking ascii v1.1.0
+    Checking memchr v2.8.4
+    Checking itoa v1.0.19
+    Checking rust-tsume v0.1.0 (https://github.com/attaka/rust-tsume.git?rev=17ade61bc1b1dff13c93f2fedb0d809b4a9820ef#17ade61b)
+    Checking tiny_http v0.12.0
+    Checking serde_json v1.0.157
+    Checking serde v1.0.230
+    Checking tsume-lab v0.2.0 (/private/tmp/tsumelab-0a.yoaKad/repo)
+error: manual implementation of `.is_multiple_of()`
+  --> src/bin/verify.rs:81:25
+   |
+81 |         let attacking = path.len() % 2 == 0;
+   |                         ^^^^^^^^^^^^^^^^^^^ help: replace with: `path.len().is_multiple_of(2)`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#manual_is_multiple_of
+   = note: `-D clippy::manual-is-multiple-of` implied by `-D warnings`
+   = help: to override `-D warnings` add `#[allow(clippy::manual_is_multiple_of)]`
+
+error: could not compile `tsume-lab` (bin "verify") due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `tsume-lab` (bin "verify" test) due to 1 previous error
+error: items after a test module
+   --> src/main.rs:143:1
+    |
+143 | mod native_route_tests {
+    | ^^^^^^^^^^^^^^^^^^^^^^
+...
+156 | fn main() -> Result<(), Box<dyn Error + Send + Sync>> {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#items_after_test_module
+    = note: `-D clippy::items-after-test-module` implied by `-D warnings`
+    = help: to override `-D warnings` add `#[allow(clippy::items_after_test_module)]`
+    = help: move the items to before the test module was defined
+
+error: items after a test module
+   --> src/analysis.rs:322:1
+    |
+322 | mod native_page_tests {
+    | ^^^^^^^^^^^^^^^^^^^^^
+...
+378 | fn report_tabs(out: &mut String, selected: &str) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+391 | fn rows(out: &mut String, frame: &Value) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+470 | pub fn page(path: &str) -> (u16, String) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+...
+597 | fn evidence(out: &mut String, report: &Value) {
+    | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+    = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#items_after_test_module
+    = help: move the items to before the test module was defined
+
+error: could not compile `tsume-lab` (bin "tsume-lab" test) due to 2 previous errors
