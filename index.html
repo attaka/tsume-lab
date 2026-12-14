@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>局面検証 | tsume-lab</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-content">
+      <span class="brand"><span class="brand-mark" aria-hidden="true">詰</span>tsume-lab</span>
+      <span class="brand-context">詰将棋研究基盤</span>
+    </div>
+  </header>
+  <main>
+    <div class="page-title">
+      <h1>局面検証</h1>
+      <p>SFEN と外部入力の着手列を読み込み、盤面の変化を一手ずつ確認します。</p>
+    </div>
+    <div class="workspace">
+      <section class="panel position-panel" aria-labelledby="position-heading">
+        <div class="panel-heading position-heading">
+          <h2 id="position-heading">盤面</h2>
+          <div class="position-meta" aria-live="polite">
+            <span id="ply-status"></span>
+            <span id="turn-status" class="turn"></span>
+          </div>
+        </div>
+        <div class="position-display">
+          <div class="board" id="board" role="table" aria-label="将棋盤"></div>
+          <div class="hands">
+            <section class="hand" aria-labelledby="white-heading">
+              <h3 id="white-heading">☖ 後手の持駒</h3>
+              <ul id="white-hand"></ul>
+            </section>
+            <section class="hand" aria-labelledby="black-heading">
+              <h3 id="black-heading">☗ 先手の持駒</h3>
+              <ul id="black-hand"></ul>
+            </section>
+          </div>
+        </div>
+        <nav class="transport" aria-label="着手の再生">
+          <button type="button" id="first" aria-label="初期局面"><span aria-hidden="true">|‹</span> 初期</button>
+          <button type="button" id="previous" aria-label="前の手"><span aria-hidden="true">‹</span> 前の手</button>
+          <button type="button" id="next" aria-label="次の手"><span aria-hidden="true">›</span> 次の手</button>
+          <button type="button" id="last" aria-label="最終局面"><span aria-hidden="true">›|</span> 最終</button>
+        </nav>
+        <div class="current">
+          <label for="current-sfen">現在の SFEN</label>
+          <div class="current-fields">
+            <input id="current-sfen" class="mono" readonly spellcheck="false">
+            <button type="button" id="copy-sfen">コピー</button>
+          </div>
+          <p id="copy-status" class="message" role="status"></p>
+        </div>
+      </section>
+      <div class="side-panels">
+        <section class="panel" aria-labelledby="load-heading">
+          <div class="panel-heading">
+            <h2 id="load-heading">局面を読み込む</h2>
+            <button type="button" id="sample" class="text-button">サンプルを表示</button>
+          </div>
+          <form id="load-form">
+            <label for="initial-sfen">初期 SFEN</label>
+            <input id="initial-sfen" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="load-error">
+            <label for="usi">着手列（USI・任意）</label>
+            <textarea id="usi" class="mono" rows="2" spellcheck="false" autocapitalize="off" placeholder="例  4d4c+ 8c8d S*3c" aria-describedby="pv-note load-error"></textarea>
+            <p class="field-note" id="pv-note">外部入力の着手列（PV）。合法性・詰みは未検証です。</p>
+            <p id="load-error" class="message" role="alert"></p>
+            <button type="submit" class="primary">読み込む</button>
+          </form>
+        </section>
+        <section class="panel move-panel" aria-labelledby="moves-heading">
+          <div class="panel-heading"><h2 id="moves-heading">着手一覧</h2></div>
+          <ol id="moves" class="move-list" aria-label="局面への移動"></ol>
+        </section>
+      </div>
+    </div>
+    <section class="panel feedback" aria-labelledby="feedback-heading">
+      <div class="panel-heading"><h2 id="feedback-heading">局面フィードバック</h2></div>
+      <div class="feedback-fields">
+        <form id="feedback-form">
+          <label for="feedback-note">指摘内容</label>
+          <textarea id="feedback-note" rows="3" required></textarea>
+          <p id="feedback-status" class="message" role="status"></p>
+          <button type="submit">現在の局面を JSON で保存</button>
+        </form>
+        <form id="restore-form">
+          <label for="feedback-file">保存した JSON から局面を復元</label>
+          <input id="feedback-file" type="file" accept=".json,application/json" required>
+          <p id="restore-status" class="message" role="status"></p>
+          <button type="submit">復元する</button>
+        </form>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
