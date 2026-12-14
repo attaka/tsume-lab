@@ -205,6 +205,12 @@ textarea { display: block; resize: vertical; }
 .message { margin-top: 5px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .message:empty { display: none; }
 #load-error { color: #902e28; }
+.validation { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.validation h3 { margin: 0; font-size: 12px; }
+#validation-status { margin-top: 4px; color: var(--green); font-size: 12px; overflow-wrap: anywhere; }
+#validation-status[data-result="invalid"] { color: #902e28; }
+#validation-status[data-result="unsupported"] { color: var(--muted); }
+#validation-jump { margin-top: 6px; }
 .move-list { list-style: none; margin: 0; padding: 4px; max-height: 233px; overflow: auto; }
 .move-row + .move-row { margin-top: 3px; }
 .move {
@@ -241,3 +247,14 @@ textarea { display: block; resize: vertical; }
   .hand { min-height: 54px; }
   .transport button { padding-inline: 2px; }
 }
+
+.analysis-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 12px 0; }
+.analysis-links a[aria-current] { font-weight: 700; }
+.analysis-sfen, .analysis-evidence dd { overflow-wrap: anywhere; }
+.analysis-section { margin-top: 16px; }
+.analysis-table { overflow-x: auto; }
+.analysis-table table { width: 100%; border-collapse: collapse; text-align: left; }
+.analysis-table th, .analysis-table td { padding: 8px; border-bottom: 1px solid var(--line, #d7ded6); vertical-align: top; }
+.analysis-evidence { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 5px 12px; font-size: .9rem; }
+.analysis-evidence dd { margin: 0; }
+.move-list li > a { display: block; }

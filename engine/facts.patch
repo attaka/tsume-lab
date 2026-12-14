@@ -1,0 +1,75 @@
+diff --git a/source/usi.cpp b/source/usi.cpp
+index e793e4f..cd702c2 100644
+--- a/source/usi.cpp
++++ b/source/usi.cpp
+@@ -16,6 +16,7 @@
+ #include <vector>
+ 
+ #include "benchmark.h"
++#include "attacks.h"
+ #include "engine.h"
+ #include "memory.h"
+ #include "movegen.h"
+@@ -48,6 +49,8 @@ namespace YaneuraOu {
+ using Time = std::chrono::steady_clock;
+ using ms   = std::chrono::milliseconds;
+ 
++static void labfacts(IEngine& engine);
++
+ // benchmark用のコマンドその2
+ constexpr auto BenchmarkCommand = "speedtest";
+ 
+@@ -470,6 +473,9 @@ bool USIEngine::usi_cmdexec(const std::string& cmd) { // diff:ignore
+     else if (token == "moves")
+         moves();
+ 
++    else if (token == "labfacts")
++        labfacts(engine);
++
+     // オプションを取得する
+     else if (token == "getoption")
+         getoption(is);
+@@ -1603,6 +1609,43 @@ void USIEngine::moves() {
+     std::cout << std::endl;
+ }
+ 
++// Research-only legal move facts. "Interposition" means a non-king move to
++// a square strictly between the checked king and its sole sliding checker.
++static void labfacts(IEngine& engine) {
++    auto& pos = engine.get_position();
++    const Bitboard checkers = pos.checkers();
++    const bool inCheck = bool(checkers);
++    std::ostringstream output;
++    output << "labcheck " << (inCheck ? 1 : 0) << '\n';
++
++    Bitboard interpositionSquares = ZERO;
++    if (inCheck && checkers.popcount() == 1) {
++        const Square king = pos.square<KING>(pos.side_to_move());
++        const Square checker = checkers.lsb();
++        const Bitboard between = Attacks::between_bb(king, checker) & ~square_bb(checker);
++        // A nonempty aligned interval identifies a sliding checker.
++        if (between)
++            interpositionSquares = between;
++    }
++
++    for (Move m : MoveList<LEGAL_ALL>(pos)) {
++        const bool check = pos.gives_check(m);
++        const bool interposition = inCheck && !m.is_drop()
++            ? (type_of(pos.piece_on(m.from_sq())) != KING
++               && bool(interpositionSquares & m.to_sq()))
++            : (inCheck && m.is_drop() && bool(interpositionSquares & m.to_sq()));
++        output << "labmove " << to_usi_string(m) << ' '
++               << (check ? 1 : 0) << ' ' << (interposition ? 1 : 0) << ' ';
++        if (!m.is_drop()) {
++            const PieceType movePiece = type_of(pos.piece_on(m.from_sq()));
++            output << pretty(movePiece).substr(1);
++        }
++        output << pretty(m) << '\n';
++    }
++    output << "labend\n";
++    sync_cout << output.str() << sync_endl;
++}
++
+ // "getoption"コマンドのhandler
+ // オプションの値を取得する。
+ void USIEngine::getoption(std::istringstream& is) {

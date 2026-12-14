@@ -16,9 +16,11 @@
     </div>
   </header>
   <main>
+    <!-- manual-start -->
     <div class="page-title">
       <h1>局面検証</h1>
       <p>SFEN と外部入力の着手列を読み込み、盤面の変化を一手ずつ確認します。</p>
+      <p><a href="/analysis">作品の探索・認証結果を見る</a></p>
     </div>
     <div class="workspace">
       <section class="panel position-panel" aria-labelledby="position-heading">
@@ -68,10 +70,16 @@
             <input id="initial-sfen" class="mono" spellcheck="false" autocapitalize="off" autocomplete="off" aria-describedby="load-error">
             <label for="usi">着手列（USI・任意）</label>
             <textarea id="usi" class="mono" rows="2" spellcheck="false" autocapitalize="off" placeholder="例  4d4c+ 8c8d S*3c" aria-describedby="pv-note load-error"></textarea>
-            <p class="field-note" id="pv-note">外部入力の着手列（PV）。合法性・詰みは未検証です。</p>
+            <p class="field-note" id="pv-note">外部入力の着手列（PV）。詰みの成立は未判定です。</p>
             <p id="load-error" class="message" role="alert"></p>
             <button type="submit" class="primary">読み込む</button>
           </form>
+          <div class="validation">
+            <h3>表示中の手順の合法性</h3>
+            <p id="validation-status" role="status"></p>
+            <p>千日手・連続王手の千日手は未検証です。</p>
+            <button id="validation-jump" type="button" hidden>指摘の手へ</button>
+          </div>
         </section>
         <section class="panel move-panel" aria-labelledby="moves-heading">
           <div class="panel-heading"><h2 id="moves-heading">着手一覧</h2></div>
@@ -96,6 +104,7 @@
         </form>
       </div>
     </section>
+    <!-- manual-end -->
   </main>
 </body>
 </html>

@@ -1,0 +1,47 @@
+diff --git a/source/mate/gps_dfpn/history_dfpn_solver.h b/source/mate/gps_dfpn/history_dfpn_solver.h
+index 35b0a06..7df8e7d 100644
+--- a/source/mate/gps_dfpn/history_dfpn_solver.h
++++ b/source/mate/gps_dfpn/history_dfpn_solver.h
+@@ -2,6 +2,8 @@
+ #ifndef GPS_DFPN_HISTORY_DFPN_SOLVER_H_INCLUDED
+ #define GPS_DFPN_HISTORY_DFPN_SOLVER_H_INCLUDED
+ 
++#include <iostream>
++#include <sstream>
+ #include <algorithm>
+ #include <atomic>
+ #include <cstdint>
+@@ -198,10 +200,32 @@ class HistoryDfpnSolver : public Dfpn::MateDfpnSolverInterface {
+             return pv_.front();
+         }
+ #endif
++        HistoryMateCertificateExport mate_tree, refute_tree;
++        mate_tree.max_nodes = refute_tree.max_nodes = tree_limit_;
+         auto result = active_iterative_.load(std::memory_order_relaxed)
+             ? iterative_.run(*copy, trace, depth, limit, tree_limit_, HistoryLimit, &stop, tree_bytes_)
+             : prototype_.run(*copy, trace, depth, limit, tree_limit_, HistoryLimit, &stop,
+-                             goal != Dfpn::MateGoal::AnyMate, frontier, tree_bytes_);
++                             goal != Dfpn::MateGoal::AnyMate, frontier, tree_bytes_, nullptr, nullptr,
++                             &mate_tree, &refute_tree);
++        auto emit = [depth](const char* kind, const HistoryMateCertificateExport& tree) {
++            if (tree.status != HistoryMateCertificateExportStatus::Complete) return;
++            std::ostringstream out;
++            out << "info string labtree " << kind << " " << depth << " [";
++            for (std::size_t i = 0; i < tree.nodes.size(); ++i) {
++                const auto& n = tree.nodes[i];
++                if (i) out << ",";
++                out << "{\"move\":\"" << (i ? to_usi_string(n.move) : "root") << "\",\"children\":[";
++                for (std::size_t j = 0; j < n.children.size(); ++j) {
++                    if (j) out << ",";
++                    out << n.children[j];
++                }
++                out << "]}";
++            }
++            out << "]";
++            std::cout << out.str() << std::endl;
++        };
++        emit("mate", mate_tree);
++        emit("refute", refute_tree);
+         if (result.status != HistoryDfpnStatus::Mate)
+         {
+             if (result.status == HistoryDfpnStatus::NodeLimit) reason_ = "history dfpn node limit reached";
