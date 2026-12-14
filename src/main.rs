@@ -1,3 +1,4 @@
+mod analysis;
 mod validation;
 
 use std::{env, error::Error, io::Read};
@@ -24,6 +25,10 @@ fn handle(request: &mut Request) -> (u16, &'static str, String) {
     const TEXT: &str = "text/plain; charset=utf-8";
     let path = request.url().split('?').next().unwrap_or_default();
     if request.method() == &Method::Get {
+        if path == "/analysis" || path.starts_with("/analysis/") {
+            let (status, body) = analysis::page(path);
+            return (status, "text/html; charset=utf-8", body);
+        }
         if let Some((content_type, body)) = asset(path) {
             return (200, content_type, body.into());
         }
