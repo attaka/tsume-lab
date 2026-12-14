@@ -1,6 +1,5 @@
 import { formatSfen, replay, ReplayError } from './position.js'
 import { makeFeedback, restoreFeedback } from './feedback.js'
-import { validateReplay } from './legality.js'
 
 const sample = {
   sfen: '4k4/9/1p3s3/5P3/9/9/9/9/4K4 b - 1',
@@ -122,16 +121,28 @@ function showPly(index) {
   if (activeBounds.bottom > listBounds.bottom) moves.scrollTop += activeBounds.bottom - listBounds.bottom
 }
 
-function validationMessage({ status, kind, ply, reason, repetitionPly }, moveTokens) {
+function validationMessage({ status, ply, reason }, moveTokens) {
+  if (status === 'pending') return 'rust-tsume で確認中です。'
+  if (status === 'unavailable') return 'rust-tsume の判定結果を取得できませんでした。'
   if (status === 'valid') {
-    const summary = ply ? `入力された ${ply} 手の合法性を確認しました。` : '初期局面の配置を確認しました。'
-    const repetition = repetitionPly ? `${repetitionPly} 手目で同一局面が 4 回現れました。` : ''
-    return summary + repetition
+    return ply ? `入力された ${ply} 手は、いずれも rust-tsume の合法手です。` : 'rust-tsume で初期局面を確認しました。'
   }
   const location = ply ? `${ply} 手目「${moveTokens[ply - 1]}」` : '初期局面'
-  if (kind === 'perpetual-check') return `${location}で${reason}`
-  const summary = status === 'unsupported' ? 'は検証対象外です。' : 'に問題があります。'
-  return location + summary + reason
+  return `${location}に問題があります。${reason}`
+}
+
+async function requestValidation({ positions, moves }) {
+  try {
+    const response = await fetch('/api/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sfen: formatSfen(positions[0]), moves }),
+    })
+    if (response.ok) return await response.json()
+  } catch {
+    // The position remains available for inspection when the server is unavailable.
+  }
+  return { status: 'unavailable' }
 }
 
 function showValidation(validation) {
@@ -146,7 +157,6 @@ function showValidation(validation) {
 }
 
 function showTrack(nextTrack, index = 0) {
-  const validation = validateReplay(nextTrack)
   track = nextTrack
   loadError.textContent = ''
   moveButtons = ['初期局面', ...track.moves].map((label, moveIndex) => {
@@ -164,7 +174,10 @@ function showTrack(nextTrack, index = 0) {
   moves.replaceChildren(...rows)
   moves.scrollTop = 0
   showPly(index)
-  showValidation(validation)
+  showValidation({ status: 'pending' })
+  void requestValidation(nextTrack).then(validation => {
+    if (track === nextTrack) showValidation(validation)
+  })
 }
 
 function loadSample() {
@@ -174,19 +187,20 @@ function loadSample() {
 }
 
 byId('sample').addEventListener('click', loadSample)
-byId('load-form').addEventListener('submit', event => {
+byId('load-form').addEventListener('submit', async event => {
   event.preventDefault()
   try {
     showTrack(replay(initialSfen.value, usi.value))
   } catch (error) {
-    let earlierIssue = ''
+    const message = `${error.message} 表示中の局面は引き続き操作できます。`
+    loadError.textContent = message
     if (error instanceof ReplayError) {
-      const validation = validateReplay(error.prefix)
-      if (validation.status === 'invalid') {
-        earlierIssue = `入力の${validationMessage(validation, error.prefix.moves)} `
+      const marker = loadError.firstChild
+      const validation = await requestValidation(error.prefix)
+      if (loadError.firstChild === marker && validation.status === 'invalid') {
+        loadError.textContent = `入力の${validationMessage(validation, error.prefix.moves)} ${message}`
       }
     }
-    loadError.textContent = `${earlierIssue}${error.message} 表示中の局面は引き続き操作できます。`
   }
 })
 

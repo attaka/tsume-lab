@@ -1,0 +1,12 @@
+[package]
+name = "tsume-lab"
+version = "0.2.0"
+edition = "2021"
+rust-version = "1.87"
+publish = false
+
+[dependencies]
+rust-tsume = { git = "https://github.com/attaka/rust-tsume.git", rev = "17ade61bc1b1dff13c93f2fedb0d809b4a9820ef" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tiny_http = "0.12"

@@ -5,7 +5,7 @@
   "type": "module",
   "engines": { "node": ">=22" },
   "scripts": {
-    "start": "node server.js",
-    "test": "node --test"
+    "start": "cargo run --locked",
+    "test": "cargo test --locked && node --test"
   }
 }
