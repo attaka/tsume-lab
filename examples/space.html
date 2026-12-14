@@ -1,0 +1,32 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;color:#203835;background:#f7f8f5;font:14px/1.5 system-ui}
+main{margin:auto;max-width:660px;padding:12px}
+input{position:absolute;opacity:0;width:1px}
+label{cursor:pointer;display:inline-block;padding:8px;border-radius:7px;background:#e5ebe7;font-weight:600}
+input:checked+label,.active,nav label:nth-child(3){background:#175953;color:white}
+input:focus-visible+label,input:focus-visible+.frame nav{outline:2px solid #ab5929}
+article,.frame{display:none}
+#toy:checked~.toybox_01,#a:checked~.z076,#b:checked~.z147,input:checked+.frame{display:block}
+strong{font-size:17px;color:#11604e}.warn{color:#9b4519}
+p,h3{margin:6px 0}small,footer{color:#506963}
+nav,.line{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+nav label{text-align:center;flex:1;padding:9px 1px}
+.board{width:min(100%,354px);margin:auto}
+.board-row{display:grid;grid-template-columns:repeat(9,1fr) 14px;text-align:center}
+.square{display:grid;place-items:center;aspect-ratio:1;background:#f5dfb5;box-shadow:inset 0 0 0 .5px #937a52}
+.piece{font:bold clamp(16px,5vw,24px) serif;color:#271b15}
+.w{transform:rotate(180deg)}.promoted{color:#9d3824}.from{background:#ffefbd}.to{background:#f3ac56}
+.coordinate{font-size:11px;align-self:center}
+.hands{display:flex;gap:12px;justify-content:center;font-size:12px}
+ul{padding:0;margin:0}li{display:inline-block;margin-right:6px}
+details{background:white;padding:8px;margin:10px 0;overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600}
+.line label{font:13px monospace;padding:7px}
+footer{font-size:12px;margin-top:10px}
+</style>
+<main>
+<input id="toy" name="work" type="radio" checked><label for="toy">toybox_01</label>
+<input id="a" name="work" type="radio"><label for="a">z076</label>
+<input id="b" name="work" type="radio"><label for="b">z147</label>
+<p>RT 保存結果 ／ 全着手を1手で計算<br>無駄合は除外していません。最短手数と作意は未確定です。</p>
