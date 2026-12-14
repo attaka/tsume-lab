@@ -1,0 +1,19 @@
+{
+  "phase": 0,
+  "branch": "codex/phase0-rt-native",
+  "base_head": "7552e3e3f953e50ea6e296d217585036dd8852fa",
+  "rt": "17ade61bc1b1dff13c93f2fedb0d809b4a9820ef",
+  "tasks": {
+    "restore/Luna": "done",
+    "contract/orchestrator": "W_U derivation documented",
+    "gui/Luna": "tested; orchestrator confirmed browser screenshot",
+    "tests/Sol": "passed; comparisons saved",
+    "review": "VERIFIED code after corrections, §4 checked",
+    "mapping/Luna": "done",
+    "z147": "Unknown: NodeBudget; extended Deadline",
+    "integration/Sol": "passed Rust 22 Node 8 check fmt",
+    "acceptance": "Phase 0 scoped gates passed; user approval pending"
+  },
+  "next": "安宅さんの確認待ち。Phase 1、push、merge は実施しない。",
+  "head": "6b9bdf31329cf295d129d9d9970a18d35f7d99e5"
+}
